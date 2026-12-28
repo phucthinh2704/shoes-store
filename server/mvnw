@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+MVN_VERSION=3.9.12
+MAVEN_DIR="${HOME}/.m2/wrapper/dists/shoes-store/${MVN_VERSION}/apache-maven-${MVN_VERSION}"
+if [ ! -x "${MAVEN_DIR}/bin/mvn" ]; then
+  mkdir -p "${HOME}/.m2/wrapper/dists/shoes-store/${MVN_VERSION}"
+  ARCHIVE="${HOME}/.m2/wrapper/dists/shoes-store/${MVN_VERSION}/maven.zip"
+  curl -fL "https://archive.apache.org/dist/maven/maven-3/${MVN_VERSION}/binaries/apache-maven-${MVN_VERSION}-bin.zip" -o "${ARCHIVE}"
+  unzip -oq "${ARCHIVE}" -d "${HOME}/.m2/wrapper/dists/shoes-store/${MVN_VERSION}"
+  rm -f "${ARCHIVE}"
+fi
+exec "${MAVEN_DIR}/bin/mvn" -f "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/pom.xml" "$@"

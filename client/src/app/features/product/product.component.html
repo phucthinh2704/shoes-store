@@ -1,0 +1,51 @@
+<main class="product-page">
+  @if (loading()) { <div class="product-loading"><div></div><div></div></div> }
+  @else if (error()) { <section class="product-error"><div class="eyebrow">SOLE STUDIO · 404</div><h1>Không tìm thấy sản phẩm.</h1><p>{{ error() }}</p><a class="button button-dark" routerLink="/">Quay lại cửa hàng</a></section> }
+  @else if (product(); as item) {
+    <div class="crumb"><a routerLink="/">Cửa hàng</a><span>/</span><span>{{ item.category.name }}</span><span>/</span><strong>{{ item.name }}</strong></div>
+    <section class="product-layout">
+      <div class="gallery">
+        <div class="main-image"><img [src]="image()" [alt]="item.images[activeImage()]?.alt || item.name"><span class="gallery-index">{{ (activeImage()+1).toString().padStart(2,'0') }} / {{ item.images.length.toString().padStart(2,'0') }}</span></div>
+        @if (item.images.length > 1) { <div class="thumbs">@for (image of item.images; track image.url; let i=$index) { <button [class.active]="activeImage()===i" (click)="activeImage.set(i)"><img [src]="image.url" [alt]="image.alt || item.name"></button> }</div> }
+      </div>
+      <div class="product-detail">
+        <div class="eyebrow">{{ item.brand }} · {{ item.category.name }}</div>
+        <h1>{{ item.name }}</h1>
+        @if (item.ratingCount) { <div class="rating"><span>★★★★★</span> {{ item.ratingAverage }} <small>({{ item.ratingCount }} đánh giá)</small></div> }
+        <div class="detail-price">{{ money(selected()?.price || item.minPrice) }} @if (selected()?.compareAtPrice) { <del>{{ money(selected()!.compareAtPrice!) }}</del> }</div>
+        <p class="description">{{ item.shortDescription || item.description }}</p>
+        <div class="detail-rule"></div>
+        @if (colors().length) { <div class="option-block"><div class="option-label">MÀU <strong>{{ selected()?.color }}</strong></div><div class="color-options">@for (color of colors(); track color) { <button [class.active]="selected()?.color===color" (click)="chooseColor(color)" [attr.aria-label]="color"><span [style.background]="colorHex(color)"></span></button> }</div></div> }
+        <div class="option-block"><div class="option-label">KÍCH CỠ <strong>{{ selected()?.size }}</strong><button class="size-guide-trigger" type="button" (click)="sizeGuideOpen.set(true)">Hướng dẫn chọn size</button></div><div class="size-options">@for (size of sizes(); track size) { <button [class.active]="selected()?.size===size" [class.unavailable]="!variantForSize(size)?.stock" [disabled]="!variantForSize(size)?.stock" (click)="chooseSize(size)">{{ size }}</button> }</div></div>
+        <div class="purchase-row"><div class="quantity"><button (click)="changeQuantity(-1)" aria-label="Giảm">−</button><span>{{ quantity() }}</span><button (click)="changeQuantity(1)" aria-label="Tăng">+</button></div><button class="button button-dark add-button" [disabled]="adding() || !selected()?.stock" (click)="add()">{{ adding() ? 'Đang thêm…' : selected()?.stock ? 'Thêm vào giỏ' : 'Tạm hết hàng' }} <span>↗</span></button><button class="save-button" (click)="save()" aria-label="Lưu yêu thích">♡</button></div>
+        <div class="shipping-note"><span>◌</span><p><b>Giao hàng miễn phí</b><br>Áp dụng cho đơn hàng từ 1.000.000₫</p></div>
+        <details><summary>Chi tiết sản phẩm</summary><p>{{ item.description }}</p><div class="product-meta">SKU: {{ selected()?.sku }} <span>·</span> {{ item.gender | titlecase }}</div></details>
+      </div>
+    </section>
+    @if (sizeGuideOpen()) {
+      <div class="size-guide-backdrop" role="presentation" tabindex="-1" (click)="closeSizeGuide()" (keydown.escape)="closeSizeGuide()">
+        <section class="size-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="size-guide-title" (click)="$event.stopPropagation()">
+          <header class="size-guide-header">
+            <div><div class="eyebrow">SOLE STUDIO · FIT GUIDE</div><h2 id="size-guide-title">Hướng dẫn chọn size</h2><p>Đo chân tại nhà để chọn cỡ thoải mái hơn.</p></div>
+            <button class="size-guide-close" type="button" (click)="closeSizeGuide()" aria-label="Đóng hướng dẫn">×</button>
+          </header>
+          <ol class="size-guide-steps">
+            <li><span>01</span><div><b>Đứng sát tường</b><p>Đặt gót chân chạm tường trên một tờ giấy phẳng. Mang loại tất bạn thường dùng với đôi giày này.</p></div></li>
+            <li><span>02</span><div><b>Đánh dấu ngón dài nhất</b><p>Đánh dấu đầu ngón chân dài nhất, rồi đo từ mép giấy sát tường đến dấu đó.</p></div></li>
+            <li><span>03</span><div><b>Đo cả hai chân</b><p>Dùng số đo của chân dài hơn để tham khảo size. Nên đo vào cuối ngày khi bàn chân đã giãn tự nhiên.</p></div></li>
+          </ol>
+          <div class="size-guide-advice">
+            <h3>Mẹo chọn độ vừa</h3>
+            <ul>
+              <li>Ưu tiên size EU bạn thường mang ở kiểu giày tương tự; form có thể khác nhau giữa các thương hiệu.</li>
+              <li>Nếu số đo nằm giữa hai cỡ, chọn cỡ lớn hơn để ngón chân có khoảng trống thoải mái.</li>
+              <li>Nếu bàn chân bè hoặc mu chân cao, cân nhắc tăng một cỡ và thử cùng loại tất dự định sử dụng.</li>
+            </ul>
+          </div>
+          <div class="size-guide-current"><span>Size của mẫu này</span><div>@for (size of sizes(); track size) { <span>{{ size }}</span> }</div></div>
+          <p class="size-guide-note">Hướng dẫn mang tính tham khảo. Nếu bạn thường dùng bảng size riêng của thương hiệu, hãy ưu tiên bảng đó.</p>
+        </section>
+      </div>
+    }
+  }
+</main>

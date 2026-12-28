@@ -1,0 +1,34 @@
+<main class="cart-page">
+  <div class="crumb"><a routerLink="/">Cửa hàng</a><span>/</span><strong>Giỏ hàng</strong></div>
+  @if (!auth.user() && !loading()) { <section class="signin-panel"><div class="eyebrow">YOUR BAG</div><h1>Giỏ hàng của bạn.</h1><p>Đăng nhập để xem lại những đôi giày đã chọn.</p><button class="button button-dark" (click)="requestLogin()">Đăng nhập</button></section> }
+  @else if (loading()) { <div class="loading">Đang tải giỏ hàng…</div> }
+  @else if (cart(); as bag) {
+    <div class="cart-heading"><div><div class="eyebrow">YOUR BAG · {{ bag.itemCount }} SẢN PHẨM</div><h1>Giỏ hàng.</h1></div><a routerLink="/" class="continue">← Tiếp tục mua sắm</a></div>
+    @if (!bag.items.length) { <section class="empty-bag"><div class="empty-symbol">◌</div><h2>Chiếc túi đang đợi bạn.</h2><p>Hãy tìm một đôi giày đồng hành cùng mình.</p><a class="button button-dark" routerLink="/">Khám phá cửa hàng</a></section> }
+    @else {
+      <div class="cart-layout">
+        <section class="cart-items">
+          @for (item of bag.items; track item.variant.id || item.variant._id) {
+            <article class="cart-item"><a class="cart-image" [routerLink]="['/products',item.product.slug]"><img [src]="item.product.images[0]?.url || '/assets/shoe-placeholder.svg'" [alt]="item.product.name"></a><div class="cart-item-info"><div class="item-brand">{{ item.product.brand }}</div><a [routerLink]="['/products',item.product.slug]" class="item-name">{{ item.product.name }}</a><div class="item-meta">{{ item.variant.color }} <span>·</span> Size {{ item.variant.size }}</div><button class="remove-link" (click)="remove(item)">Xóa</button></div><div class="quantity"><button (click)="change(item,-1)" [disabled]="item.quantity<=1">−</button><span>{{ item.quantity }}</span><button (click)="change(item,1)">+</button></div><div class="item-price">{{ money(item.lineTotal) }}</div></article>
+          }
+          <div class="shipping-progress"><div class="progress-title">{{ bag.amountToFreeShipping ? 'Mua thêm ' + money(bag.amountToFreeShipping) + ' để được miễn phí giao hàng' : 'Đơn hàng của bạn được miễn phí giao hàng' }}</div><div class="progress-track"><span [style.width.%]="progress()"></span></div></div>
+        </section>
+        <form class="checkout-card" (submit)="checkout($event)">
+          <div class="eyebrow">CHECKOUT</div><h2>Giao hàng</h2>
+          @if (profile()?.addresses?.length) {
+            <label class="select-label">Địa chỉ đã lưu<select [ngModel]="selectedAddressId()" (ngModelChange)="selectedAddressId.set($event);addressMode.set('saved')" name="addressId">@for(address of profile()!.addresses;track address._id){<option [value]="address._id">{{ address.label }} · {{ address.recipientName }} · {{ address.city }}</option>}</select></label>
+            <button class="new-address" type="button" (click)="addressMode.set(addressMode()==='new'?'saved':'new')">{{ addressMode()==='new'?'Dùng địa chỉ đã lưu':'+ Nhập địa chỉ mới' }}</button>
+          }
+          @if (addressMode()==='new') {
+            <div class="address-fields"><input [(ngModel)]="shipping.recipientName" name="recipientName" placeholder="Người nhận" required><input [(ngModel)]="shipping.phone" name="phone" placeholder="Số điện thoại" required><input [(ngModel)]="shipping.line1" name="line1" placeholder="Địa chỉ" required><div class="address-row"><input [(ngModel)]="shipping.ward" name="ward" placeholder="Phường / xã" required><input [(ngModel)]="shipping.district" name="district" placeholder="Quận / huyện" required></div><input [(ngModel)]="shipping.city" name="city" placeholder="Tỉnh / thành phố" required><input [(ngModel)]="shipping.line2" name="line2" placeholder="Địa chỉ bổ sung"></div>
+          }
+          <label class="select-label payment-label">Thanh toán<select name="paymentMethod"><option value="cash_on_delivery">Thanh toán khi nhận hàng</option><option value="bank_transfer">Chuyển khoản ngân hàng</option></select></label>
+          <label class="order-note">Ghi chú đơn hàng<textarea name="orderNote" rows="2" placeholder="Ghi chú giao hàng (nếu có)"></textarea></label>
+          <div class="coupon-row"><input [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event)" name="couponCode" placeholder="Mã giảm giá"><button type="button" (click)="applyCoupon()">Áp dụng</button></div>
+          <div class="summary"><div><span>Tạm tính</span><b>{{ money(bag.subtotal) }}</b></div><div><span>Giao hàng</span><b>{{ bag.shippingFee ? money(bag.shippingFee) : 'Miễn phí' }}</b></div>@if(coupon()){<div class="discount"><span>Giảm giá · {{ coupon()?.code }}</span><b>−{{ money(coupon()?.discountAmount || 0) }}</b></div>}<div class="total"><span>Tổng cộng</span><b>{{ money(total()) }}</b></div></div>
+          @if(error()){<p class="form-error">{{ error() }}</p>}<button class="button button-dark place-order" [disabled]="busy()">{{ busy()?'Đang đặt hàng…':'Đặt hàng' }} <span>↗</span></button><p class="secure-note">Thông tin của bạn được bảo vệ an toàn.</p>
+        </form>
+      </div>
+    }
+  }
+</main>

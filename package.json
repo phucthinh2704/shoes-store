@@ -1,0 +1,11 @@
+{
+  "name": "shoes-store-migrate",
+  "private": true,
+  "scripts": {
+    "dev:server": "powershell -NoProfile -ExecutionPolicy Bypass -File server/scripts/run-local.ps1",
+    "dev:client": "npm --prefix client start",
+    "build:client": "npm --prefix client run build",
+    "db:create": "npm --prefix migration run create:database",
+    "db:import:mongo": "npm --prefix migration run import:mongo"
+  }
+}

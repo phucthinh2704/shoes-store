@@ -1,0 +1,53 @@
+<div class="site-shell">
+  <div class="announcement">Giao hàng miễn phí cho đơn từ 1.000.000₫ <span>·</span> Đổi size trong 7 ngày</div>
+  <header class="site-header">
+    <a class="brand" routerLink="/" aria-label="Sole Studio, về cửa hàng"><span class="brand-mark">S</span><span>SOLE<span class="brand-light">STUDIO</span></span></a>
+    <nav class="primary-nav" aria-label="Điều hướng chính">
+      <a routerLink="/" fragment="new">Sản phẩm mới</a>
+      <a routerLink="/" fragment="shop">Cửa hàng</a>
+      <a routerLink="/" fragment="story">Câu chuyện</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button theme-button" type="button" (click)="toggleTheme()" [attr.aria-label]="theme() === 'light' ? 'Bật giao diện tối' : 'Bật giao diện sáng'">{{ theme() === 'light' ? '◐' : '☼' }}</button>
+      @if (auth.user(); as user) {
+        <a class="header-user" [routerLink]="user.role === 'admin' ? '/admin' : '/account'">{{ user.name.split(' ')[0] }}</a>
+        <button class="text-button sign-in" type="button" (click)="logout()">Thoát</button>
+      } @else {
+        <button class="text-button sign-in" type="button" (click)="openAuth()">Đăng nhập</button>
+      }
+      <a class="bag-link" routerLink="/cart" aria-label="Giỏ hàng">Túi <span>{{ cartCount() }}</span></a>
+    </div>
+  </header>
+
+  <main class="route-content"><router-outlet /></main>
+
+  <footer class="site-footer">
+    <div><a class="brand footer-brand" routerLink="/"><span class="brand-mark">S</span><span>SOLE<span class="brand-light">STUDIO</span></span></a><p>Những đôi giày cho từng nhịp sống.</p></div>
+    <div class="footer-links"><a routerLink="/">Cửa hàng</a><a routerLink="/orders">Đơn hàng</a><a routerLink="/support">Hỗ trợ</a><a routerLink="/account">Tài khoản</a></div>
+    <small>© 2026 Sole Studio</small>
+  </footer>
+
+  @if (toast.message()) { <div class="toast" [class.error]="toast.kind() === 'error'" role="status">{{ toast.message() }}</div> }
+
+  @if (authOpen()) {
+    <div class="modal-backdrop" (click)="closeAuth()" (keydown.escape)="closeAuth()">
+      <section class="auth-modal" (click)="$event.stopPropagation()" aria-labelledby="auth-title">
+        <button class="modal-close" type="button" (click)="closeAuth()" aria-label="Đóng">×</button>
+        <div class="eyebrow">SOLE STUDIO · MEMBER</div>
+        <h2 id="auth-title">{{ registering() ? 'Tạo tài khoản' : 'Chào mừng trở lại' }}</h2>
+        <p class="muted">{{ registering() ? 'Lưu lại những đôi giày bạn yêu thích.' : 'Đăng nhập để xem giỏ hàng và đơn hàng.' }}</p>
+        <form (submit)="submitAuth($event)" class="auth-form">
+          @if (registering()) {
+            <label>Họ và tên<input name="name" [(ngModel)]="name" autocomplete="name" required minlength="2"></label>
+            <label>Số điện thoại<input name="phone" [(ngModel)]="phone" autocomplete="tel"></label>
+          }
+          <label>Email<input name="email" type="email" [(ngModel)]="email" autocomplete="email" required></label>
+          <label>Mật khẩu<input name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required minlength="8"></label>
+          @if (authError()) { <div class="form-error">{{ authError() }}</div> }
+          <button class="button button-dark full-width" [disabled]="busy()">{{ busy() ? 'Đang xử lý…' : registering() ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
+        </form>
+        <button class="switch-auth" type="button" (click)="registering.set(!registering()); authError.set('')">{{ registering() ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Tạo ngay' }}</button>
+      </section>
+    </div>
+  }
+</div>

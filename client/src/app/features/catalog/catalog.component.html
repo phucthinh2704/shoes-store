@@ -1,0 +1,46 @@
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">A QUIETER KIND OF EVERYDAY</div>
+    <h1>Đi thật xa.<br><em>Vẫn thật thoải mái.</em></h1>
+    <p>Giày được chọn cho từng nhịp sống: nhẹ nhàng, bền bỉ và dễ đồng hành mỗi ngày.</p>
+    <a class="button button-dark" routerLink="/" fragment="shop">Khám phá bộ sưu tập <span>↗</span></a>
+    <div class="hero-note"><span class="note-line"></span><span>ĐƯỢC CHỌN KỸ · ĐI ĐƯỢC LÂU</span></div>
+  </div>
+  <div class="hero-art">
+    @if (products().length) { <img class="hero-shoe" [src]="image(products()[0])" [alt]="products()[0].name"> }
+    <span class="hero-circle circle-one"></span><span class="hero-circle circle-two"></span>
+    <div class="hero-stamp"><span>SOLE</span><b>01</b><small>STUDIO / 2026</small></div>
+    <div class="hero-caption">MADE FOR<br>YOUR EVERYDAY</div>
+  </div>
+</section>
+
+<section class="category-strip" aria-label="Danh mục">
+  <button class="category-chip" [class.active]="!categoryId()" (click)="chooseCategory('')">Tất cả</button>
+  @for (category of categories(); track category._id) { <button class="category-chip" [class.active]="categoryId() === category._id" (click)="chooseCategory(category._id)">{{ category.name }}</button> }
+</section>
+
+<section class="catalog-section" id="shop">
+  <div class="section-head">
+    <div><div class="eyebrow">THE CURRENT EDIT</div><h2>Một đôi vừa vặn.</h2><p class="section-subtitle">Chọn chuyển động của bạn.</p></div>
+    <div class="catalog-controls">
+      <form class="search" (submit)="$event.preventDefault(); search()"><span>⌕</span><input [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" name="q" placeholder="Tìm tên, thương hiệu"><button aria-label="Tìm">↗</button></form>
+      <select aria-label="Sắp xếp sản phẩm" [ngModel]="sort()" (ngModelChange)="sort.set($event); load()"><option value="newest">Mới nhất</option><option value="popular">Bán chạy</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option></select>
+    </div>
+  </div>
+  @if (loading()) { <div class="loading-grid">@for (item of [1,2,3,4]; track item) { <div class="skeleton"></div> }</div> }
+  @else if (error()) { <div class="empty-state"><h3>Chưa tải được sản phẩm</h3><p>{{ error() }}</p><button class="button button-dark" (click)="load()">Thử lại</button></div> }
+  @else if (!products().length) { <div class="empty-state"><h3>Chưa tìm thấy đôi giày phù hợp</h3><p>Thử đổi từ khóa hoặc danh mục.</p></div> }
+  @else {
+    <div class="product-grid">
+      @for (product of products(); track product._id) {
+        <article class="product-card">
+          <a class="product-image" [routerLink]="['/products', product.slug]"><img [src]="image(product)" [alt]="product.images[0]?.alt || product.name" loading="lazy"><span class="product-label">{{ product.featured ? 'SOLE PICK' : product.brand }}</span></a>
+          <button class="heart" [class.saved]="saved().has(product._id)" type="button" (click)="toggleSaved(product)" [attr.aria-label]="saved().has(product._id) ? 'Bỏ yêu thích' : 'Lưu yêu thích'">{{ saved().has(product._id) ? '♥' : '♡' }}</button>
+          <div class="product-info"><div class="product-category">{{ product.category.name || product.brand }}</div><a class="product-name" [routerLink]="['/products', product.slug]">{{ product.name }}</a><div class="product-bottom"><span class="price">{{ money(product.minPrice) }}</span><button class="quick-add" [disabled]="adding() === product._id" (click)="add(product)">{{ adding() === product._id ? '…' : '+' }}</button></div></div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<section class="story-band" id="story"><div class="story-number">S—01</div><div><div class="eyebrow">LESS, BUT BETTER</div><h2>Đồ tốt nên<br><em>được đi nhiều.</em></h2></div><p>Chúng tôi chọn những thiết kế có thể bước cùng bạn qua nhiều mùa, thay vì chỉ một khoảnh khắc.</p><span class="story-ring"></span></section>
